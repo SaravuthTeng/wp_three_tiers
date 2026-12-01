@@ -70,8 +70,8 @@ A highly available, three-tier WordPress application deployed on AWS using **Ter
 
 ### 1. Clone & Configure Variables
 ```bash
-git clone https://github.com<your-username>/aws-tf-three-tier-project.git
-cd aws-tf-three-tier-project
+git clone https://github.com/SaravuthTeng/wp_three_tiers.git
+cd wp_three_tiers
 cp tfvars.example.txt terraform.tfvars
 ```
 Update `terraform.tfvars` with your AWS region, CIDR block, database credentials, and domain name.
