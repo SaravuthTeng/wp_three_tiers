@@ -1,8 +1,14 @@
+variable "domain_name" {
+  description = "Root domain name"
+  type        = string
+  default     = "tengdevops.shop"
+}
+
 # ==============================================================================
 # 1. ROUTE 53 PUBLIC HOSTED ZONE
 # ==============================================================================
 resource "aws_route53_zone" "main" {
-  name = "tengdevops.online"
+  name = var.domain_name
 
   tags = {
     Name = "${var.environment}-hosted-zone"
@@ -13,8 +19,8 @@ resource "aws_route53_zone" "main" {
 # 2. ACM SSL CERTIFICATE (Wildcard covers root + www)
 # ==============================================================================
 resource "aws_acm_certificate" "cert" {
-  domain_name               = "tengdevops.online"
-  subject_alternative_names = ["*.tengdevops.online"]
+  domain_name               = var.domain_name
+  subject_alternative_names = ["*.${var.domain_name}"]
   validation_method         = "DNS"
 
   lifecycle {
@@ -55,7 +61,7 @@ resource "aws_acm_certificate_validation" "cert" {
 # ==============================================================================
 resource "aws_route53_record" "root_a" {
   zone_id = aws_route53_zone.main.zone_id
-  name    = "tengdevops.online"
+  name    = var.domain_name
   type    = "A"
 
   alias {
@@ -67,7 +73,7 @@ resource "aws_route53_record" "root_a" {
 
 resource "aws_route53_record" "www_a" {
   zone_id = aws_route53_zone.main.zone_id
-  name    = "www.tengdevops.online"
+  name    = "www.${var.domain_name}"
   type    = "A"
 
   alias {
@@ -78,15 +84,15 @@ resource "aws_route53_record" "www_a" {
 }
 
 # ==============================================================================
-# 4. OUTPUT NAMESERVERS (Copy these into Namecheap!)
+# 4. OUTPUTS
 # ==============================================================================
 output "namecheap_nameservers" {
-  description = "Paste these 4 nameservers into Namecheap Custom DNS"
+  description = "Paste these 4 nameservers into Namecheap Custom DNS for tengdevops.shop"
   value       = aws_route53_zone.main.name_servers
 }
 
 output "https_url" {
   description = "Secure WordPress URL"
-  value       = "https://tengdevops.online"
+  value       = "https://${var.domain_name}"
 }
 

@@ -44,7 +44,7 @@ resource "aws_ecs_task_definition" "wordpress" {
     }]
     environment = [
       # UPDATE THESE 4 VALUES TO MATCH YOUR RDS RESOURCE NAME:
-      { name = "$WORDPRESS_DB_HOST", value = aws_db_instance.wordpress_db.endpoint },
+      { name = "WORDPRESS_DB_HOST", value = aws_db_instance.wordpress_db.endpoint },
       { name = "WORDPRESS_DB_USER", value = aws_db_instance.wordpress_db.username },
       { name = "WORDPRESS_DB_PASSWORD", value = var.db_password },
       { name = "WORDPRESS_DB_NAME", value = aws_db_instance.wordpress_db.db_name }
