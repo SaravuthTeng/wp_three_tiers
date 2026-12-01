@@ -20,17 +20,25 @@ resource "aws_internet_gateway" "igw" {
 }
 
 # ==========================================
-# 2. SUBNETS 3 Tiers = 3 Subnets
+# 2. SUBNETS 3 Tiers 2 AZ = 6 Subnets
 # ==========================================
 
 # Public Subnets (Load Balancer / NAT Gateways)
 resource "aws_subnet" "public_subnet" {
   vpc_id                  = aws_vpc.vpc_three_tier.id
   cidr_block              = cidrsubnet(var.vpc_cidr, 8, 1)
-  map_public_ip_on_launch = true
+#  map_public_ip_on_launch = true
 
   tags = {
-    Name = "${var.environment}-public-subnet"
+    Name = "${var.environment}-public-subnet_az1"
+  }
+}
+
+resource "aws_subnet" "public_subnet_az2" {
+  vpc_id                  = aws_vpc.vpc_three_tier.id
+  cidr_block              = cidrsubnet(var.vpc_cidr, 8, 2)
+  tags = {
+    Name = "${var.environment}-public-subnet_az2"
   }
 }
 
@@ -40,17 +48,24 @@ resource "aws_subnet" "private_subnet" {
   cidr_block        = cidrsubnet(var.vpc_cidr, 8, 11)
 
   tags = {
-    Name = "${var.environment}-private-subnet"
+    Name = "${var.environment}-private-subnet_az1"
   }
 }
-
+resource "aws_subnet" "private_subnet_az2" {
+  vpc_id            = aws_vpc.vpc_three_tier.id
+  cidr_block        = cidrsubnet(var.vpc_cidr, 8, 12)
+  
+  tags = {
+    Name = "${var.environment}-private-subnet_az2"
+  }
+}
 # Isolated Subnets (RDS / Aurora Database Tier)
 resource "aws_subnet" "isolated_subnet" {
   vpc_id            = aws_vpc.vpc_three_tier.id
   cidr_block        = cidrsubnet(var.vpc_cidr, 8, 21)
   availability_zone = "${var.aws_region}a"
   tags = {
-    Name = "${var.environment}-isolated-subnet"
+    Name = "${var.environment}-isolated-subnet_az1"
   }
 }
 resource "aws_subnet" "isolated_subnet_az2" {
@@ -58,7 +73,7 @@ resource "aws_subnet" "isolated_subnet_az2" {
   cidr_block        = cidrsubnet(var.vpc_cidr, 8, 22)
   availability_zone = "${var.aws_region}b"
   tags = {
-    Name = "${var.environment}-isolated-subnet"
+    Name = "${var.environment}-isolated-subnet_az2"
   }
 }
 # ==========================================

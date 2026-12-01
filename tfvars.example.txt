@@ -1,0 +1,4 @@
+# In terraform.tfvars example (Safe to commit to Git) db password
+db_password = "anyPassword26!" 
+db_name = "anyname"
+db_username = "anyuser"
