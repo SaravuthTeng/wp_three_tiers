@@ -99,6 +99,11 @@ resource "aws_route_table_association" "public_assoc" {
   route_table_id = aws_route_table.public_rt.id
 }
 
+resource "aws_route_table_association" "public_assoc_az2" {
+  subnet_id      = aws_subnet.public_subnet_az2.id
+  route_table_id = aws_route_table.public_rt.id
+}
+
 # Elastic IPs & NAT Gateways 1 only
 resource "aws_eip" "nat" {
   domain = "vpc"
@@ -136,6 +141,10 @@ resource "aws_route_table_association" "private_assoc" {
   subnet_id      = aws_subnet.private_subnet.id
   route_table_id = aws_route_table.private_rt.id
 }
+resource "aws_route_table_association" "private_assoc_az2" {
+  subnet_id      = aws_subnet.private_subnet_az2.id
+  route_table_id = aws_route_table.private_rt.id
+}
 
 # Isolated Route Table (No Internet or NAT access)
 resource "aws_route_table" "isolated_rt" {
@@ -148,6 +157,10 @@ resource "aws_route_table" "isolated_rt" {
 
 resource "aws_route_table_association" "isolated_assoc" {
   subnet_id      = aws_subnet.isolated_subnet.id
+  route_table_id = aws_route_table.isolated_rt.id
+}
+resource "aws_route_table_association" "isolated_assoc_az2" {
+  subnet_id      = aws_subnet.isolated_subnet_az2.id
   route_table_id = aws_route_table.isolated_rt.id
 }
 

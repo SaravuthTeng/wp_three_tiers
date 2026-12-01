@@ -33,10 +33,31 @@ resource "aws_lb_target_group" "wordpress" {
   }
 }
 
+# Redirect all HTTP (port 80) traffic to HTTPS (port 443)
 resource "aws_lb_listener" "http" {
   load_balancer_arn = aws_lb.wordpress.arn
   port              = 80
   protocol          = "HTTP"
+
+  default_action {
+    type             = "redirect" ## "forward"
+    #    target_group_arn = aws_lb_target_group.wordpress.arn
+    
+    redirect {
+      port        = "443"
+      protocol    = "HTTPS"
+      status_code = "HTTP_301"
+    }
+  }
+}
+
+# Terminate SSL on HTTPS (port 443) and forward to WordPress Fargate
+resource "aws_lb_listener" "https" {
+  load_balancer_arn = aws_lb.wordpress.arn
+  port              = 443
+  protocol          = "HTTPS"
+  ssl_policy        = "ELBSecurityPolicy-TLS13-1-2-2021-06"
+  certificate_arn   = aws_acm_certificate_validation.cert.certificate_arn
 
   default_action {
     type             = "forward"
